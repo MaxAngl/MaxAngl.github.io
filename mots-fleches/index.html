@@ -915,7 +915,7 @@ const count = (l, no = {}) => ({ words: W.filter((w, k) => !no[k] && w.cells.eve
 const isFull = () => W.length > 0 && W.every(w => w.cells.every(i => play.l[i]));
 
 /* ---------- invitation (lien ou QR code) */
-const site = () => INSTALLED ? location.href.split('#')[0] : '';
+const site = () => INSTALLED ? location.origin + location.pathname : '';
 const inviteUrl = () => site() + '#' + Link.invite(link.secret);
 const qrSvg = code => {
   const q = Libs.qrcode(0, 'M');
