@@ -83,9 +83,16 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .field input{height:50px;border-radius:12px;border:0;background:var(--alt);color:var(--altt);padding:0 14px;font-size:18px;width:100%}
 
 /* partie */
-#game{background:var(--band);user-select:none;-webkit-user-select:none}
+#game{position:relative;background:var(--band);user-select:none;-webkit-user-select:none}
+.mid{display:flex;align-items:center;gap:2px}
+.mid .ic{width:40px}.mid svg{width:22px;height:22px}
+.veil .stage,.veil .clue,.veil .keys{filter:blur(16px);pointer-events:none}
+.top{position:relative;z-index:6}
+#pause{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:70px 24px 24px;background:rgba(20,18,8,.28)}
+#pause>div{width:100%;max-width:330px;padding:22px;border-radius:20px;background:var(--card);color:var(--cardt);display:grid;gap:14px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#pauseT{font:76px/1 Crayon,system-ui}#pauseS{font-size:17px}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));color:var(--text)}
-#clock{font-size:32px;line-height:1;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
+#clock{font-size:32px;line-height:1;font-variant-numeric:tabular-nums;min-width:78px;text-align:center;white-space:nowrap}
 #clock.low{color:var(--red)}
 #tally{text-align:right;font-size:16px}
 #tally b{font:26px Crayon,system-ui}
@@ -96,6 +103,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 #barA{background:var(--blue)}#barB{background:var(--red)}
 #rival{font:20px/1 Crayon,system-ui;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 #rival.off{color:var(--mut)}
+#race.two #barA{background:linear-gradient(90deg,var(--blue),var(--red))}#race.two #barB{display:none}#race.two div{background-size:100% 7px;align-content:center;background-position:0 50%}#race.two #rival:not(.off){color:var(--text)}
 #mine{justify-self:end;min-height:40px;padding:0 14px;border-radius:10px;background:var(--btn);color:var(--btnt);font:20px Crayon,system-ui}
 .stage{position:relative;flex:1;min-height:0;background:var(--field)}
 #field{position:absolute;inset:0;overflow:auto;display:flex;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none}
@@ -107,6 +115,9 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .cells i.w{background:rgba(255,210,31,.42)}
 .cells i.on{background:rgba(255,200,0,.96);text-shadow:none;box-shadow:inset 0 0 0 2px #17181c}
 .cells i.d{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.28)}
+.cells i.me{color:#1d56d8}.cells i.him{color:#cf2f17}
+.cells i.q{outline:2.5px dashed #d9341c;outline-offset:-3px}
+.cells i.peer{box-shadow:inset 0 0 0 3px #d9341c}
 .cells i.src{box-shadow:inset 0 0 0 2.5px #1d56d8}
 .bare .cells i.d{background:#8b8d95}
 #zoom{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:10px;width:46px;height:46px;border-radius:50%;background:#17181c;color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -146,6 +157,8 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .duel .crop{--h:62px;cursor:default}
 .duel button{min-height:56px;border-radius:10px;background:var(--key);color:var(--keyt);font:22px/1 Crayon,system-ui;letter-spacing:.04em;overflow-wrap:anywhere;padding:4px 6px;border:2px solid var(--rule)}
 .duel button[aria-pressed=true]{text-decoration:line-through;opacity:.45}
+.both{text-align:center;font-size:18px}.both b{font:28px/1 Crayon,system-ui}
+#endFoot .steps .btn{font-size:20px;padding-inline:8px}
 .result{font:44px/1.02 Crayon,system-ui;text-align:center}
 
 /* calques */
@@ -228,10 +241,11 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 </section>
 
 <section id="game" class="scr" hidden>
-  <header class="top"><button class="ic" id="menu" aria-label="Menu de la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div id="clock" role="timer">30:00</div><div id="tally"></div><button id="mine" hidden>J'ai fini</button><div id="race" hidden><div><i id="barA"></i><i id="barB"></i></div><span id="rival"></span></div></header>
+  <header class="top"><button class="ic" id="menu" aria-label="Menu de la partie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><div class="mid"><div id="clock" role="timer">30:00</div><button class="ic" id="hold" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.200z"/></svg></button></div><div id="tally"></div><button id="mine" hidden>J'ai fini</button><div id="race" hidden><div><i id="barA"></i><i id="barB"></i></div><span id="rival"></span></div></header>
   <div class="stage"><div id="field"><div id="board"><img id="scan" alt=""><div class="cells" id="cells"></div></div></div><button id="zoom" aria-label="Zoomer ou voir toute la grille"></button></div>
   <div class="clue"><div id="crops"></div><div class="nav"><span id="len"></span><p id="word" aria-hidden="true"></p><div><button class="ic" id="prev" aria-label="Mot précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ic" id="next" aria-label="Mot suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 5l7 7-7 7"/></svg></button></div></div></div>
   <div class="keys" id="keys"></div>
+  <div id="pause" hidden><div role="status"><p id="pauseT">Pause</p><p id="pauseS"></p><button class="btn" id="unhold">Reprendre</button></div></div>
 </section>
 
 <section id="end" class="scr" hidden>
@@ -886,8 +900,11 @@ const getScan = async () => { try { const d = await base(); const v = await new 
 
 /* ---------- état */
 let game = null, play = null, other = null, name = '', scanUrl = '', scanBlob = null, W = [], at = [], out = [{}, {}];
+let duo = null; // après le duel : la grille réunie, finie à deux
 let mode = 'on', link = null; // en ligne ou hors ligne ; link : liaison avec l'autre téléphone
-const save = () => mem.set({ game, play, other, name, out, mode, link: link && { s: Link.b32(link.secret), host: link.host, id: link.id, ov: link.ov, t: Date.now() } });
+const P = () => duo?.on ? duo : play;
+const fresh = () => { play = null; other = null; duo = null; out = [{}, {}]; };
+const save = () => mem.set({ game, play, other, duo, name, out, mode, link: link && { s: Link.b32(link.secret), host: link.host, id: link.id, ov: link.ov, t: Date.now() } });
 const newId = () => Link.b32(Link.rnd(5));
 const go = id => { for (const s of $$('.scr')) s.hidden = s.id !== id; if (id === 'home') home(); };
 
@@ -912,7 +929,7 @@ const defsOf = w => {
   return l.length ? l : [w.d ? k(x + 1, y) : k(x, y + 1)].filter(v => v >= 0);
 };
 const count = (l, no = {}) => ({ words: W.filter((w, k) => !no[k] && w.cells.every(i => l[i])).length, letters: l.filter(Boolean).length });
-const isFull = () => W.length > 0 && W.every(w => w.cells.every(i => play.l[i]));
+const isFull = () => W.length > 0 && W.every(w => w.cells.every(i => P().l[i]));
 
 /* ---------- invitation (lien ou QR code) */
 const site = () => INSTALLED ? location.origin + location.pathname : '';
@@ -1087,7 +1104,7 @@ const makeBoard = async () => {
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.84));
   setGame({ id: newId(), c: d.c, r: d.r, b: Array.from(d.b), min: game?.min || 30 });
   if (W.length < 2) { shut(); await sheet('Pas assez de cases à remplir', 'Vérifie que les cases à définitions sont en bleu et que les autres sont blanches.', ['Corriger']); return; }
-  play = null; other = null; out = [{}, {}];
+  fresh();
   chk = null; c.width = 1;
   await useScan(blob); putScan(blob); save();
   shut(); prepare();
@@ -1130,7 +1147,7 @@ $('#go').onclick = () => { sound(); $('#me').blur(); if (mode === 'on') { const 
 // Compte à rebours jusqu'à l'heure de départ, commune aux deux téléphones en ligne.
 const begin = async (t0, ref) => {
   const mine = play = { l: new Array(game.c * game.r).fill(''), d: W[0].d, i: W[0].cells[0], t0, ref, end: null, t: 0 };
-  other = null; out = [{}, {}];
+  other = null; duo = null; out = [{}, {}];
   if (link) link.ov = 0;
   save(); shut();
   let last = 0;
@@ -1167,6 +1184,8 @@ const push = () => {
   const n = play && count(play.l), s = { id: link.id, name, n: Date.now(), e: link.peer?.n || 0, h: link.peer ? Date.now() - link.at : 0, g: game?.id || '', min: game?.min || 0, t0: play?.ref || 0, end: play?.end || '', t: play?.t || 0, w: n?.words || 0, q: n?.letters || 0 };
   if (play?.end) s.l = play.l.map(x => x || '.').join('');
   if (link.ov) s.o = { v: link.ov, m: out[0], y: out[1] };
+  if (play?.hold) s.z = play.hold;
+  if (duo && !duo.solo) s.d = { r: duo.r, l: duo.l.map(x => x || '.').join(''), b: duo.by.map(x => x || '.').join(''), v: duo.v, q: duo.q, i: duo.on ? duo.i : -1 };
   if (link.box) { s.pc = Math.round(100 * link.box.got / link.box.n); if (Date.now() - link.box.at > 1800) s.miss = [...Array(link.box.n).keys()].filter(i => !link.box.parts[i]); }
   link.net.send(0, json(s));
 };
@@ -1179,7 +1198,7 @@ const receive = async (kind, body, via) => {
     if (B.got === B.n) {
       link.box = null;
       setGame({ id: B.id, c: B.c, r: B.r, b: [...B.b].map(Number), min: B.min });
-      play = null; other = null; out = [{}, {}]; link.ov = 0; clearInterval(tick);
+      fresh(); link.ov = 0; clearInterval(tick);
       const blob = new Blob(B.parts, { type: 'image/jpeg' });
       await useScan(blob); putScan(blob);
       shut(); prepare(); tell(true);
@@ -1206,7 +1225,12 @@ const hear = (s, via) => {
       save();
       if (play.end && !$('#end').hidden && (fresh || take)) result();
     }
+    if (s.z && !play.end) {
+      const z = play.hold, newer = !z || s.z.v > z.v || (s.z.v === z.v && !L.host && (s.z.on !== z.on || s.z.el !== z.el));
+      if (newer) { play.hold = { ...s.z, at: s.z.on ? 0 : s.z.at - (L.off ?? s.n - now) }; save(); if (!$('#game').hidden) clock(); }
+    }
     if (!play.end && (s.end === 'fini' || s.end === 'stop')) stop('stop');
+    if (s.d && play.end && s.d.r === play.ref && s.d.v.length === play.l.length) meet(s.d);
     race();
   }
   status();
@@ -1251,9 +1275,15 @@ const status = () => {
 };
 // Avancée des deux joueurs, en haut de l'écran de jeu.
 const race = () => {
-  const el = $('#race'), on = !!play?.ref && !play.end;
-  el.hidden = !on;
+  const el = $('#race'), two = duo?.on && !duo.solo, on = two || (!!play?.ref && !play.end);
+  el.hidden = !on; el.classList.toggle('two', !!two);
   if (!on) return;
+  if (two) {
+    $('#barA').style.width = 100 * count(duo.l).words / W.length + '%';
+    $('#rival').textContent = fr(!alive() ? `${rival()} : déconnecté` : link.peer.d?.i >= 0 ? `avec ${rival()}` : `${rival()} n'a pas encore rejoint`);
+    $('#rival').classList.toggle('off', !alive() || !(link.peer.d?.i >= 0));
+    return;
+  }
   const p = link?.peer, same = p && p.t0 === play.ref, a = count(play.l).words, b = same ? p.w : 0;
   $('#barA').style.width = 100 * a / W.length + '%'; $('#barB').style.width = 100 * b / W.length + '%';
   $('#rival').textContent = fr(alive() ? `${rival()} : ${plural(b, 'mot')}` : `${rival()} : déconnecté`);
@@ -1263,28 +1293,55 @@ const race = () => {
 /* ---------- partie */
 const field = $('#field'), board = $('#board'), cells = $('#cells');
 let size = 40, tick = 0, lock = null, warned = false;
-const curW = () => W[at[play.d][play.i]];
+const curW = () => W[at[P().d][P().i]];
 const startGame = () => {
   board.style.setProperty('--c', game.c); board.style.setProperty('--r', game.r);
   cells.innerHTML = game.b.map((b, i) => `<i data-i="${i}"${b ? ' class="d"' : ''}></i>`).join('');
-  $('#game').classList.toggle('locked', !!play.end);
+  $('#game').classList.toggle('locked', !!P().end);
   go('game');
   warned = false;
   refresh();
   const wide = field.clientWidth / game.c;
-  size = play.end ? fitSize() : clamp(wide < 30 ? 40 : Math.min(wide, Math.max(44, field.clientHeight / game.r)), fitSize(), 84);
+  size = P().end ? fitSize() : clamp(wide < 30 ? 40 : Math.min(wide, Math.max(44, field.clientHeight / game.r)), fitSize(), 84);
   board.style.setProperty('--s', size + 'px');
   zoomIcon(); follow(true); race();
   clearInterval(tick);
-  if (!play.end) { tick = setInterval(clock, 200); awake(); }
+  if (!P().end) awake();
+  if (!play.end) tick = setInterval(clock, 120);
   clock();
 };
 const awake = async () => { try { lock = await navigator.wakeLock.request('screen'); } catch { /* l'écran suivra le réglage du téléphone */ } };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && play && !play.end) { clock(); awake(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P() && !P().end) { clock(); awake(); } });
 const limit = () => game.min * 60000;
+/* Pause : { v version, on, el temps déjà joué, at heure de reprise, by qui }. En ligne elle vaut pour les deux. */
+const elapsed = () => { const z = play.hold; return !z ? Date.now() - play.t0 : z.el + (z.on ? 0 : Math.max(0, Date.now() - z.at)); };
+const paused = () => !!play?.hold && !play.end && (play.hold.on || Date.now() < play.hold.at);
+const hold = on => {
+  const z = play?.hold;
+  if (!play || play.end || duo?.on || on === !!z?.on) return;
+  play.hold = { v: (z?.v || 0) + 1, on, el: elapsed(), at: on ? 0 : Date.now() + 3200, by: link && !link.host ? 'g' : 'h' };
+  if (!on) awake();
+  save(); tell(true); clock();
+};
+let shownN = 0;
+const veil = () => {
+  const on = paused() && !duo?.on, z = play?.hold, n = on && !z.on ? Math.ceil((z.at - Date.now()) / 1000) : 0;
+  $('#game').classList.toggle('veil', on); $('#pause').hidden = !on;
+  $('#hold').hidden = !play || !!play.end || !!duo?.on;
+  if (!on) { if (shownN) { shownN = 0; beep(880, 0, 0.2); } return; }
+  const mine = z.by === (link && !link.host ? 'g' : 'h');
+  $('#pauseT').textContent = z.on ? 'Pause' : Math.min(3, n);
+  $('#pauseS').textContent = fr(!z.on ? 'On reprend !' : !play.ref ? "Mets aussi l'autre téléphone en pause." : mine ? "Le chrono est arrêté sur les deux téléphones." : `${rival()} a mis la partie en pause.`);
+  $('#unhold').hidden = !z.on;
+  if (n && n !== shownN) { shownN = n; if (n <= 3) beep(440, 0, 0.09); }
+};
+$('#hold').onclick = () => { sound(); hold(!play?.hold?.on); };
+$('#unhold').onclick = () => { sound(); hold(false); };
 const clock = () => {
   if (!play) return;
-  const left = play.end ? limit() - play.t : limit() - (Date.now() - play.t0), el = $('#clock'), t = mmss(left);
+  if (duo?.on) { $('#clock').textContent = duo.solo ? 'Sans chrono' : 'Ensemble'; $('#clock').classList.remove('low'); veil(); return; }
+  const left = play.end ? limit() - play.t : limit() - elapsed(), el = $('#clock'), t = mmss(left);
+  veil();
   if (el.textContent !== t) el.textContent = t;
   el.classList.toggle('low', left < 60000);
   if (play.end) return;
@@ -1317,7 +1374,7 @@ field.addEventListener('touchend', e => { if (e.touches.length < 2) pin = null; 
 const follow = now => {
   const w = curW();
   if (!w) return;
-  const idx = [...w.cells, ...defsOf(w)], xs = idx.map(i => i % game.c), ys = idx.map(i => (i / game.c) | 0), cxx = play.i % game.c, cyy = (play.i / game.c) | 0;
+  const idx = [...w.cells, ...defsOf(w)], xs = idx.map(i => i % game.c), ys = idx.map(i => (i / game.c) | 0), cxx = P().i % game.c, cyy = (P().i / game.c) | 0;
   const axis = (a, b, cur, len, pos) => {
     a *= size; b *= size; cur *= size;
     if (b - a <= len) return a < pos ? a : b > pos + len ? b - len : pos;
@@ -1334,53 +1391,57 @@ const crop = (i, h) => {
 };
 let shown = '';
 const refresh = () => {
-  const w = curW(), inW = new Set(w?.cells), src = new Set(w ? defsOf(w) : []);
+  const p = P(), two = p === duo && !duo.solo, w = curW(), inW = new Set(w?.cells), src = new Set(w ? defsOf(w) : []), his = two && alive() ? link.peer.d?.i ?? -1 : -1;
   for (const e of cells.children) {
     const i = +e.dataset.i, d = game.b[i];
-    const cls = (d ? 'd' : '') + (d ? src.has(i) ? ' src' : '' : i === play.i ? 'on' : inW.has(i) ? 'w' : '');
+    let cls = (d ? 'd' : '') + (d ? src.has(i) ? ' src' : '' : i === p.i ? 'on' : inW.has(i) ? 'w' : '');
+    if (two && !d) cls += ({ [duo.me]: ' me', '=': '', '': '' }[duo.by[i]] ?? ' him') + (duo.v[i] < 2 && duo.q.includes(i) ? ' q' : '') + (i === his && i !== p.i ? ' peer' : '');
     if (e.className !== cls) e.className = cls;
-    if (e.textContent !== (play.l[i] || '')) e.textContent = play.l[i] || '';
+    if (e.textContent !== (p.l[i] || '')) e.textContent = p.l[i] || '';
   }
-  const n = count(play.l);
-  const full = isFull() && !play.end;
-  $('#mine').hidden = !full && !play.end; $('#mine').textContent = play.end ? 'Résultat' : "J'ai fini"; $('#tally').hidden = full || !!play.end;
+  const n = count(p.l), full = isFull() && !p.end;
+  $('#mine').hidden = !full && !p.end; $('#mine').textContent = p.end ? 'Résultat' : p === duo ? 'Terminer' : "J'ai fini"; $('#tally').hidden = full || !!p.end;
   $('#tally').innerHTML = `<b>${n.words}</b>/${W.length} mots`;
   const k = [...src].join();
   if (k !== shown || !$('#crops').children.length) { shown = k; $('#crops').innerHTML = [...src].map(i => crop(i)).join(''); }
-  if (w) { $('#len').textContent = `${w.d ? '↓' : '→'} ${w.cells.length} lettres`; $('#word').innerHTML = w.cells.map(i => `<i${i === play.i ? ' class="at"' : ''}>${play.l[i]}</i>`).join(''); }
+  if (w) { $('#len').textContent = `${w.d ? '↓' : '→'} ${w.cells.length} lettres`; $('#word').innerHTML = w.cells.map(i => `<i${i === p.i ? ' class="at"' : ''}>${p.l[i]}</i>`).join(''); }
   zoomIcon();
 };
-const select = (i, d) => { if (d !== undefined) play.d = d; play.i = i; if (at[play.d][i] < 0) play.d = 1 - play.d; refresh(); follow(); save(); };
+// Écrit dans la grille en cours ; à deux, chaque case garde son numéro de version et son auteur.
+const put = (i, ch) => { const p = P(); p.l[i] = ch; if (p === duo) { duo.v[i]++; duo.by[i] = ch && duo.me; } };
+const select = (i, d) => { const p = P(); if (d !== undefined) p.d = d; p.i = i; if (at[p.d][i] < 0) p.d = 1 - p.d; refresh(); follow(); save(); if (p === duo) tell(); };
 cells.addEventListener('click', e => {
   const c = e.target.closest('[data-i]');
   if (!c) return;
   const i = +c.dataset.i;
-  if (!game.b[i]) { if (at[0][i] < 0 && at[1][i] < 0) return; if (i === play.i && at[1 - play.d][i] >= 0) return select(i, 1 - play.d); return select(i); }
+  if (!game.b[i]) { if (at[0][i] < 0 && at[1][i] < 0) return; if (i === P().i && at[1 - P().d][i] >= 0) return select(i, 1 - P().d); return select(i); }
   // Case à définition : on va au mot qu'elle désigne, puis au suivant si on retouche.
   const list = W.map((w, k) => k).filter(k => defsOf(W[k]).includes(i)).sort((a, b) => defsOf(W[a]).indexOf(i) - defsOf(W[b]).indexOf(i) || W[a].d - W[b].d);
   if (!list.length) return;
-  const n = list.indexOf(at[play.d][play.i]), w = W[list[(n + 1) % list.length]];
-  select(w.cells.find(x => !play.l[x]) ?? w.cells[0], w.d);
+  const n = list.indexOf(at[P().d][P().i]), w = W[list[(n + 1) % list.length]];
+  select(w.cells.find(x => !P().l[x]) ?? w.cells[0], w.d);
 });
 const type = ch => {
-  if (!play || play.end) return;
-  const i = play.i, had = play.l[i], w = curW();
-  play.l[i] = ch;
+  const p = P();
+  if (!p || p.end || paused()) return;
+  const i = p.i, had = p.l[i], w = curW();
+  put(i, ch);
   if (w) {
-    const k = w.cells.indexOf(i), rest = w.cells.slice(k + 1), free = had ? undefined : rest.find(x => !play.l[x]) ?? w.cells.find(x => !play.l[x]);
-    play.i = free ?? (had && rest.length ? rest[0] : i);
+    const k = w.cells.indexOf(i), rest = w.cells.slice(k + 1), free = had ? undefined : rest.find(x => !p.l[x]) ?? w.cells.find(x => !p.l[x]);
+    p.i = free ?? (had && rest.length ? rest[0] : i);
   }
   refresh(); follow(); save(); tell();
-  if (!had && isFull()) finish();
+  if (!had && isFull()) p === duo ? together() : finish();
 };
 const erase = () => {
-  if (!play || play.end) return;
-  if (!play.l[play.i]) { const w = curW(), k = w ? w.cells.indexOf(play.i) : 0; if (k > 0) play.i = w.cells[k - 1]; }
-  play.l[play.i] = '';
+  const p = P();
+  if (!p || p.end || paused()) return;
+  if (!p.l[p.i]) { const w = curW(), k = w ? w.cells.indexOf(p.i) : 0; if (k > 0) p.i = w.cells[k - 1]; }
+  if (p.l[p.i]) put(p.i, '');
   refresh(); follow(); save(); tell();
 };
-const turnDir = () => { if (play && !play.end && at[1 - play.d][play.i] >= 0) select(play.i, 1 - play.d); };
-const jump = s => { if (!play) return; const n = (at[play.d][play.i] + s + W.length) % W.length, w = W[n]; select(w.cells.find(i => !play.l[i]) ?? w.cells[0], w.d); };
+const turnDir = () => { const p = P(); if (p && !p.end && at[1 - p.d][p.i] >= 0) select(p.i, 1 - p.d); };
+const jump = s => { const p = P(); if (!p) return; const n = (at[p.d][p.i] + s + W.length) % W.length, w = W[n]; select(w.cells.find(i => !p.l[i]) ?? w.cells[0], w.d); };
 $('#prev').onclick = () => jump(-1);
 $('#next').onclick = () => jump(1);
 $('#crops').onclick = e => {
@@ -1406,13 +1467,13 @@ $('#keys').addEventListener('pointerdown', e => {
 $('#keys').addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('[data-k]'); if (b) hit(b.dataset.k); } });
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#lens')) { over.innerHTML = ''; return; }
-  if ($('#game').hidden || !play || play.end || over.innerHTML || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#game').hidden || !P() || P().end || paused() || over.innerHTML || e.ctrlKey || e.metaKey || e.altKey) return;
   const ch = e.key.length === 1 ? e.key.normalize('NFD').replace(/[^a-z]/gi, '').toUpperCase() : '';
   if (ch) { e.preventDefault(); type(ch); } else if (e.key === 'Backspace') { e.preventDefault(); erase(); } else if (e.key === ' ') { e.preventDefault(); turnDir(); }
   else if (e.key.startsWith('Arrow')) {
     e.preventDefault();
     const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    let x = play.i % game.c + dx, y = ((play.i / game.c) | 0) + dy;
+    let x = P().i % game.c + dx, y = ((P().i / game.c) | 0) + dy;
     while (x >= 0 && y >= 0 && x < game.c && y < game.r) { const i = y * game.c + x, d = dy ? 1 : 0; if (!game.b[i] && (at[0][i] >= 0 || at[1][i] >= 0)) { select(i, at[d][i] >= 0 ? d : 1 - d); break; } x += dx; y += dy; }
   }
 });
@@ -1422,8 +1483,14 @@ const finish = async () => {
   const v = await sheet('Grille remplie !', 'Tu valides ? Le chrono tourne encore.', ["Oui, j'ai fini", 'Je relis encore']);
   if (v === 0 && play && !play.end && isFull()) stop('fini');
 };
-$('#mine').onclick = () => play.end ? result() : finish();
+$('#mine').onclick = () => duo?.on ? together(true) : play.end ? result() : finish();
 $('#menu').onclick = async () => {
+  if (duo?.on) {
+    const v = await sheet(duo.solo ? 'Sans chrono' : 'Grille à deux', '', ['Continuer', 'Revoir le résultat', 'Nouvelle partie']);
+    if (v === 1) { duo.on = false; save(); tell(true); result(); }
+    if (v === 2) { fresh(); save(); go('home'); }
+    return;
+  }
   if (play.end) return result();
   if (play.ref) { if (await sheet('Partie en cours', '', ['Continuer', 'Arrêter la partie']) === 1 && await sheet('Arrêter pour vous deux ?', 'Celui qui a le plus de mots gagne.', ['Non, je continue', 'Oui, on arrête']) === 1) stop('stop'); return; }
   const v = await sheet('Partie en cours', '', ['Continuer', "L'autre a fini, on arrête", 'Abandonner la partie']);
@@ -1433,7 +1500,7 @@ $('#menu').onclick = async () => {
 const stop = kind => {
   if (!play || play.end) return;
   shut();
-  play.t = Math.min(limit(), Date.now() - play.t0); play.end = kind;
+  play.t = Math.min(limit(), elapsed()); play.end = kind;
   clearInterval(tick); save(); tell(true);
   try { lock?.release(); } catch { /* rien */ }
   if (kind === 'fini') [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, i * 0.13, 0.25)); else if (kind === 'temps') [784, 784, 523].forEach((f, i) => beep(f, i * 0.28, 0.25));
@@ -1447,39 +1514,93 @@ const verdict = () => {
   else { win = Math.sign(me.words - him.words) || Math.sign(me.letters - him.letters); why = me.words === him.words && win ? 'Même nombre de mots, départagés aux lettres.' : 'Le plus de mots trouvés gagne.'; }
   return { me, him, win, why };
 };
+
+/* ---------- finir la grille à deux */
+// Réunit les deux grilles. Une lettre écrite par un seul est gardée. Si les deux diffèrent, on garde celle que
+// le plus de mots complets confirment, sinon la case reste vide ; dans les deux cas elle est signalée.
+const merge = () => {
+  const L = [play.l, other.l], me = link && !link.host ? 'g' : 'h', q = [];
+  const held = (p, i) => [0, 1].filter(d => { const k = at[d][i]; return k >= 0 && !out[p][k] && W[k].cells.every(x => L[p][x]); }).length;
+  const crossed = (p, i) => [0, 1].some(d => at[d][i] >= 0 && out[p][at[d][i]]);
+  const l = [], by = [];
+  for (let i = 0; i < play.l.length; i++) {
+    const n = [held(0, i), held(1, i)];
+    let [a, b] = [0, 1].map(p => L[p][i] && !(crossed(p, i) && !n[p]) ? L[p][i] : ''); // réponse barrée que rien d'autre ne confirme
+    if (a && b && a !== b) { q.push(i); if (n[0] <= n[1]) a = ''; if (n[1] <= n[0]) b = ''; }
+    l.push(a || b); by.push(a && b ? '=' : a ? me : b ? (me === 'h' ? 'g' : 'h') : '');
+  }
+  return { r: play.ref, l, by, q, v: l.map(() => 1), me, i: 0, d: 0, on: false };
+};
+const openDuo = () => {
+  duo = duo || (other ? merge() : { r: 0, solo: true, l: play.l.slice(), by: play.l.map(() => ''), q: [], v: play.l.map(() => 1), me: 'h' });
+  const todo = W.filter(w => w.cells.some(i => !duo.l[i])), w = todo[duo.me === 'g' ? todo.length >> 1 : 0] || W[0]; // chacun son coin de grille
+  duo.d = w.d; duo.i = w.cells.find(i => !duo.l[i]) ?? w.cells[0]; duo.on = true;
+  save(); shut(); startGame(); tell(true);
+};
+// L'autre m'envoie sa grille à deux : pour chaque case, la version la plus récente gagne.
+const meet = async d => {
+  if (!duo) {
+    duo = { ...merge(), l: [...d.l].map(c => c === '.' ? '' : c), by: [...d.b].map(c => c === '.' ? '' : c), v: d.v.slice(), q: d.q };
+    save();
+    if ($('#end').hidden && $('#game').hidden) return;
+    if (!$('#end').hidden) result();
+    if (await sheet(`${rival()} veut finir la grille avec toi`, 'Vos mots sont réunis, il n\'y a plus de chrono.', ['Finir ensemble', 'Plus tard']) === 0 && duo) openDuo();
+    return;
+  }
+  let moved = false;
+  if (duo.v.some((v, i) => v > d.v[i])) tell(); // il lui manque des lettres : je les renvoie sans attendre
+  for (let i = 0; i < d.v.length; i++) {
+    const l = d.l[i] === '.' ? '' : d.l[i], b = d.b[i] === '.' ? '' : d.b[i];
+    if (d.v[i] > duo.v[i] || (d.v[i] === duo.v[i] && l + b > duo.l[i] + duo.by[i])) { duo.l[i] = l; duo.by[i] = b; duo.v[i] = d.v[i]; moved = true; }
+  }
+  if (moved) save();
+  if (!duo.on || $('#game').hidden) return;
+  refresh();
+  if (moved && isFull()) together();
+};
+const together = async again => {
+  if (!isFull() || (duo.done && !again)) return;
+  if (!duo.done) [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, i * 0.13, 0.25));
+  duo.done = true; save();
+  if (await sheet('Grille finie !', duo.solo ? 'Tu es allé au bout.' : `Vous l'avez terminée ensemble, ${rival()} et toi.`, ['Voir la grille', 'Nouvelle partie']) === 1) { fresh(); save(); go('home'); }
+};
 const result = () => {
   const n = count(play.l, out[0]), box = $('#endBox'), foot = $('#endFoot');
+  const keep = t => `${t ? `<button class="btn" data-a="duo">${esc(t)}</button>` : ''}<div class="steps"><button class="btn${t ? ' alt' : ''}" data-a="new">Nouvelle partie</button><button class="btn alt" data-a="see">Ma grille</button></div>`;
   if (!other) {
     const text = !play.ref ? (play.end === 'fini' ? "Montre cet écran à l'autre : le premier qui a fini gagne." : 'Comparez vos deux écrans. Le premier qui a fini gagne, sinon c\'est celui qui a le plus de mots.') : alive() ? `J'attends la grille de ${rival()}…` : `${rival()} n'est plus connecté. Le résultat s'affichera à son retour. Sinon, comparez vos deux écrans.`;
     box.innerHTML = `<p class="result" style="padding-top:18px">${fr({ fini: 'Fini en ' + mmss(play.t) + ' !', temps: 'Temps écoulé !', stop: 'Partie arrêtée' }[play.end])}</p>
       <div class="pl a win"><strong class="huge">${n.words}</strong><b>${n.words > 1 ? 'mots trouvés' : 'mot trouvé'} sur ${W.length}</b><span>${plural(n.letters, 'lettre')}</span></div>
       <p style="text-align:center;font-size:18px">${esc(fr(text))}</p>`;
-    foot.innerHTML = '<button class="btn" data-a="new">Nouvelle partie</button><button class="btn alt" data-a="see">Revoir ma grille</button>';
+    foot.innerHTML = keep(!play.ref && !isFull() ? duo ? 'Reprendre ma grille' : 'Finir ma grille sans chrono' : '');
   } else {
+    const all = duo || merge(), sum = count(all.l).words, todo = sum < W.length || all.q.some(i => all.v[i] < 2);
     const { me, him, win, why } = verdict(), text = w => l => w.cells.map(i => l[i] || '·').join('');
     const bad = W.map((w, k) => k).filter(k => W[k].cells.some(i => play.l[i] && other.l[i] && play.l[i] !== other.l[i]) && (W[k].cells.every(i => play.l[i]) || W[k].cells.every(i => other.l[i])));
     const card = (p, c, on) => `<div class="pl ${c}${on ? ' win' : ''}"><b>${esc(p.name)}</b><strong>${p.words}</strong><span>${p.words > 1 ? 'mots' : 'mot'} · ${plural(p.letters, 'lettre')}</span><span>${p.end === 'fini' ? 'fini en ' + mmss(p.t) : 'pas fini'}</span></div>`;
     box.innerHTML = `<div style="padding-top:18px;display:grid;gap:4px;text-align:center"><p class="result">${fr(win ? (win > 0 ? (name ? esc(name) + ' gagne !' : 'Tu gagnes !') : esc(him.name) + ' gagne !') : 'Égalité !')}</p><p class="mut">${why}</p></div>
       <div class="score">${card(me, 'a', win > 0)}${card(him, 'b', win < 0)}</div>
+      ${todo ? `<p class="both">Réunies, vos grilles font <b>${sum}</b> mots sur ${W.length}.</p>` : ''}
       ${bad.length ? `<div class="card"><h3>${bad.length > 1 ? bad.length + ' mots à départager' : 'Un mot à départager'}</h3><p class="mut">Vous n'avez pas écrit la même chose. Touche les réponses fausses pour les barrer, le score se recalcule.</p><ul class="duel">${bad.map(k => { const w = W[k], d = defsOf(w)[0]; return `<li>${d !== undefined ? crop(d, 62) : '<span></span>'}${[play.l, other.l].map((l, p) => `<button data-p="${p}" data-w="${k}" aria-pressed="${!!out[p][k]}" style="color:var(--${p ? 'red' : 'blue'});font-size:${w.cells.length > 11 ? 13 : w.cells.length > 7 ? 17 : 22}px">${text(w)(l)}</button>`).join('')}</li>`; }).join('')}</ul></div>` : '<p class="mut" style="text-align:center">Aucun désaccord entre vos deux grilles.</p>'}`;
-    foot.innerHTML = '<button class="btn" data-a="new">Nouvelle partie</button><button class="btn alt" data-a="see">Revoir ma grille</button>';
+    foot.innerHTML = keep(!todo ? '' : !duo ? 'Finir la grille ensemble' : link?.peer?.d?.i >= 0 && alive() ? `Rejoindre ${rival()}` : 'Reprendre la grille à deux');
   }
   go('end');
 };
 $('#endBox').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const o = out[b.dataset.p]; o[b.dataset.w] = o[b.dataset.w] ? 0 : 1; if (link) link.ov = Math.max(link.ov, link.peer?.o?.v || 0) + 1; save(); tell(true); const s = $('#end .scroll').scrollTop; result(); $('#end .scroll').scrollTop = s; };
 $('#endFoot').onclick = async e => {
   const a = e.target.closest('[data-a]')?.dataset.a;
-  if (a === 'see') startGame();
-  if (a === 'new') { if (!other && await sheet('Nouvelle partie ?', 'Le résultat de celle-ci sera effacé.', ['Oui, nouvelle partie', 'Annuler']) !== 0) return; play = null; other = null; save(); go('home'); }
+  if (a === 'see') { if (duo) duo.on = false; startGame(); }
+  if (a === 'duo') { sound(); openDuo(); }
+  if (a === 'new') { if (!other && await sheet('Nouvelle partie ?', 'Le résultat de celle-ci sera effacé.', ['Oui, nouvelle partie', 'Annuler']) !== 0) return; fresh(); save(); go('home'); }
 };
 
 /* ---------- lecture d'un QR code */
 let stream = null, loop = 0;
 const endCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; cancelAnimationFrame(loop); };
 const joinDuel = async secret => {
-  if (play && !play.end && await sheet('Partie en cours', 'La quitter pour rejoindre ce duel ?', ['Non, je continue', 'Oui, rejoindre']) !== 1) return;
+  if (play && (!play.end || duo?.on) && await sheet('Partie en cours', 'La quitter pour rejoindre ce duel ?', ['Non, je continue', 'Oui, rejoindre']) !== 1) return;
   clearInterval(tick);
-  mode = 'on'; game = null; play = null; other = null; out = [{}, {}]; W = [];
+  mode = 'on'; game = null; fresh(); W = [];
   openLink(secret, false); prepare();
 };
 const decode = (src, w, h, tries) => {
@@ -1554,8 +1675,8 @@ const own = () => { if (guest()) closeLink(); };
 $('#shot').onchange = pickFile;
 $('#pick').onchange = pickFile;
 $('#join').onclick = () => { sound(); scan(); };
-$('#resume').onclick = () => { sound(); if (!play) prepare(); else if (play.end) result(); else startGame(); };
-$('#demo').onclick = async () => { own(); await wait('Je prépare la grille…'); const { g, blob } = await makeDemo(); setGame({ id: newId(), ...g, min: game?.min || 10 }); play = null; other = null; out = [{}, {}]; await useScan(blob); putScan(blob); save(); shut(); prepare(); };
+$('#resume').onclick = () => { sound(); if (!play) prepare(); else if (play.end) { if (duo) duo.on = false; result(); } else startGame(); };
+$('#demo').onclick = async () => { own(); await wait('Je prépare la grille…'); const { g, blob } = await makeDemo(); setGame({ id: newId(), ...g, min: game?.min || 10 }); fresh(); await useScan(blob); putScan(blob); save(); shut(); prepare(); };
 for (const b of $$('[data-home]')) b.onclick = () => { chk = null; if (guest() && !play) { closeLink(); game = null; W = []; save(); } go('home'); };
 new ResizeObserver(() => { if (play && !$('#game').hidden) { if (size < fitSize()) { size = fitSize(); board.style.setProperty('--s', size + 'px'); } zoomIcon(); follow(true); } }).observe(field);
 
@@ -1563,10 +1684,10 @@ const start = async () => {
   const k = mem.get();
   name = k.name || '';
   mode = k.mode || 'on';
-  if (k.game) { setGame({ id: newId(), ...k.game }); play = k.play || null; other = k.other || null; out = k.out || [{}, {}]; await useScan(await getScan()); }
+  if (k.game) { setGame({ id: newId(), ...k.game }); play = k.play || null; other = k.other || null; duo = k.duo || null; out = k.out || [{}, {}]; await useScan(await getScan()); }
   const code = Link.parse(location.hash);
   if (code) try { history.replaceState(null, '', location.pathname + location.search); } catch { /* cadre */ }
-  const live = play && !play.end;
+  const live = play && (!play.end || duo?.on);
   if (!Link.possible() || (!navigator.onLine && !live && !code)) mode = 'off';
   if (!code && mode === 'on' && k.link && Date.now() - k.link.t < 6 * 3600e3) openLink(Link.unb32(k.link.s), k.link.host, k.link);
   if (live) startGame(); else if (link && !link.host && !play) prepare(); else go('home');
