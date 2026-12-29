@@ -1,5 +1,5 @@
 // Garde l'application entière dans le téléphone : elle s'ouvre ensuite sans réseau.
-const V = 'duel-mots-fleches-09a3150b3e';
+const V = 'duel-mots-fleches-b58c167e97';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('duel-mots-fleches-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
